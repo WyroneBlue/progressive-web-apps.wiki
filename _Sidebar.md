@@ -9,13 +9,13 @@
 
 ## Code Explanation PWA 🆕
 * [Serverside Rendering](Week-1#using-handlebars)
-* [Service Worker](Week-2)
-  * [favorites](Week-2#favorites)
-  * [Offline](Week-2#Offline)
 * [Manifest](Week-2#manifest)
+* [Service Worker](Week-2#service-worker)
+  * [Offline](Week-2#offline-page)
+  * [favorites](Week-2#accessing-favorites-offline)
 * [Critical render path](Week-3)
-  * [Minify](Optimization#Minify)
-  * [Render blocking](Optimization#render-blocking)
+  * [Minify](Week-3#minifying-static-assets)
+  * [Tests](Week-3#testing-performance)
 
 ## Code Explanation WAFS👨🏾‍💻
 * [Fetching](Fetching)
