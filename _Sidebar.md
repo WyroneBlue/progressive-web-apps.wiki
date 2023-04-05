@@ -16,6 +16,7 @@
 * [Critical render path](Week-3)
   * [Minify](Week-3#minifying-static-assets)
   * [Tests](Week-3#testing-performance)
+* [Hosting](Week-3#hosting)
 
 ## Code Explanation WAFS👨🏾‍💻
 * [Fetching](Fetching)
