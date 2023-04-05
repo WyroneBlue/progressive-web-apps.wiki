@@ -357,9 +357,11 @@ All the files have to be imported in the app.scss file. Which would look like th
     ```
     node-sass --watch resources/sass/app.scss -o public/css --output-style compressed
     ```
-
     So when you change something in your sass files it will be compiled to css.
 
+
+## Week 2
+You can read about week 2 in [Week 2](./Week-2.md).
 
 
 

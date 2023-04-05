@@ -170,3 +170,6 @@ Here are some of my tests:
 | Second test | ![Second test](./images/test-2.png) | online | preload fonts and stylesheets |
 | Third test | ![Third test](./images/test-3.png) | online | minify css  and js |
 | Fourth test | ![Fourth test](./images/offline-test.png) | offline | n/a |
+
+## Thanks for reading
+You can now go back to [Home](./Home.md)

@@ -157,4 +157,6 @@ if (navigator.serviceWorker) {
 ```
 This way, the favorites are always available offline.
 
+## Week 3
+You can read about week 2 in [Week 3](./Week-3.md).
 
