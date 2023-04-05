@@ -3,18 +3,19 @@
 * [Introduction](Introduction)
 
 ## Process ✍🏾
-* [Week 1: Planning](Week-1)
-* [Week 2: Design & refactor](Week-2)
-* [Week 3: Wrapping up](Week-3)
+* [Week 1: Node Refactor](Week-1)
+* [Week 2: Progressive Web App](Week-2)
+* [Week 3: Optimization](Week-3)
 
 ## Code Explanation PWA 🆕
-* [Service Worker](Service-Worker)
-  * [favorites](Service-Worker#favorites)
-  * [Offline](Offline)
-* [Manifest](Manifest)
-* [Optimization](Optimization)
-  * [Minify](Minify)
-  * [Compression](Compression)
+* [Serverside Rendering](Week-1#using-handlebars)
+* [Service Worker](Week-2)
+  * [favorites](Week-2#favorites)
+  * [Offline](Week-2#Offline)
+* [Manifest](Week-2#manifest)
+* [Critical render path](Week-3)
+  * [Minify](Optimization#Minify)
+  * [Render blocking](Optimization#render-blocking)
 
 ## Code Explanation WAFS👨🏾‍💻
 * [Fetching](Fetching)

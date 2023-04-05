@@ -1,71 +1,160 @@
-## Intention
-The goal for this week was to iterate on out user story, add routes, states and refactor our code into modules.
+# Progressive Web App
 
-Last week went pretty well and i was able to get the data from the Rijksdata API and display it on the page. This week i want to improve and add some more functionality to the application.
+This week we will be building a Progressive Web App. We will be using the same codebase as last week, but we will be adding some new features to make it a Progressive Web App.
 
-## Performance
-The first thing i did was improving the performance of the explore page. Last week I already added lazy loading with the [intersection observer](Infinite-scroll#intersection-observer) for the images so the images only load when they are in the viewport with a scale and fade in animation.
-But this was not enough because most of the images were over 2k and 4k quality. So i decided to add 2 things.
+## Manifest
+One of the first things we need to do is create a manifest file. The manifest is a JSON file that tells the browser about your web application and how it should behave when installed on the user's desktop or mobile device. A typical manifest file includes the following properties:
+- `name`: The name of the web application as it is usually displayed to the user (e.g., among a list of other applications, or as a label for an icon).
+- `short_name`: The name of the web application as it is usually displayed to the user if there is insufficient space to display the full name of the web application.
+- `icons`: An array of image objects that serve as iconic representations of the web application. For example, these may be used in a list of bookmarks or as a label for an icon.
+- `start_url`: The URL that loads when a user launches the web application from a device. This URL must be within the scope of the application.
+- `display`: The display mode of the web application. This can be one of `fullscreen`, `standalone`, `minimal-ui`, or `browser`.
+- `background_color`: The background color for the splash screen when the application is first launched on a device.
+- `theme_color`: The default theme color for the application. This may be used by the application on a task switcher or splash screen.
+- `description`: A description of the application.
+- `scope`: The scope of the application. This is the URL that defines the navigation scope of this web application. This URL must be within the scope of the application.
 
-### Remove the images after scrolling
-Remove the images from the DOM when they are not in the viewport after you scrolled past them.
+This information is used by the browser to add the app to the home screen, provide a native-like experience, and display the app in the app switcher.
 
-I did this by addiing logic in the else statement of the intersection observer. When the image is not in the viewport anymore i remove the image from the DOM.
-```javascript
-if (entry.isIntersecting) {
-    image.src = image.dataset.src;
-    image.onload = () => {
-        image.removeAttribute('data-src')
-        image.parentElement.parentElement.parentElement.classList.add('loaded');
-    }
-} else {
-    image.parentElement.parentElement.parentElement.classList.remove('loaded');
-    image.dataset.src = img;
-    image.src = '';
+
+
+!!! warning
+    The manifest file must be in the root of your public folder.
+
+## Service Worker
+The second thing we can do to make our node app a PWA is to add a service worker. A Service Worker is a JavaScript file that runs in the background and intercepts network requests made by your PWA. By intercepting network requests, you can cache static assets, improve offline support, and provide push notifications.
+
+### Setting up a Service Worker
+To set up a Service Worker, you need to register it in your application. You can do this in your `index.js` file by adding the following code:
+```js
+if (navigator.serviceWorker) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then((event) => {
+            console.log('Service worker registered.');
+        });
+    });
 }
 ```
 
-### Use lower quality image
-After checking out the Rijksdata API i found out there is another endpoint to get all images in different sizes from the same art item. I used this endpoint to get the images from the `z4` size. these were generally between around 800 x 600 pixels. And i retrieved them with the same fetch function i used to get the data from the Rijksdata API.
+## Implementing a Service Worker
+To implement a Service Worker, you need to create a JavaScript file that listens to events and performs actions accordingly. You can use the cache API to cache static assets and the fetch API to intercept network requests.
 
-You can find a detailed example in [Rendering](Rendering#image-quality)
+### Caching static assets
+You start by adding an event listener for the `install` event. This event is fired when the service worker is installed. You can use this event to cache static assets. You can do this by adding the following code to your `sw.js` file:
+```js
+const CACHE_NAME = 'static-v1';
+const RUNTIME_CACHE_NAME = 'runtime-v1';
+const BOOKMARKS_CACHE_NAME = 'bookmarks-v1';
+const OFFLINE_URL = '/offline';
 
-## New functionality
-For the new i added a favorites window. this window is a section that can be opened on both the explore page and the detail page. This window shows all the art items that you have added to your favorites. You can add art items to your favorites by clicking on the heart icon on [the artcard](Rendering#artcard-component). You can remove art items from your favorites by clicking on the ❌ icon in the favorites window. Or by clicking on the heart icon again on the explore page.
+const CORE_ASSETS = [
+    '/',
+    '/?page=1',
+    '/?page=2',
+    '/?page=3',
+    '/?page=4',
+    '/?page=5',
+    '/favorites',
+    '/css/app.css',
+    '/images/rijksmuseum-logo.jpg',
+    '/fonts/MuseoModerno-VariableFont_wght.ttf',
+    '/manifest.json',
+    '/icons/icon-192x192.png',
+    '/icons/icon-256x256.png',
+    '/icons/icon-384x384.png',
+    '/icons/icon-512x512.png',
+    OFFLINE_URL,
+];
 
-You can see images of the like button below:
-| Title | Image |
-| --- | --- |
-| Art card that has to be liked | ![Art item not saved on explore page](./images/save-fave-explore.png)|
-| Art card that is liked | ![Art item saved on explore page](./images/saved-fave-explore.png) |
-| Art card that can be removed from favorites list|![Remove art item from favorites list](./images/remove-saved-favorites.png) |
-| Warning before removing an art item from the list | ![Warning messge for removing art item](./images/favorites-warning.png) |
+self.addEventListener('install', (event) => {
+    console.log('Service worker installed.');
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+        .then((cache) => cache.addAll(CORE_ASSETS))
+        .then(() => self.skipWaiting())
+    );
+});
+```
 
-## Routes
-This week we also need to add an extra page to our application using hash and routing by using a microlibrary or writing it yourself.
+### Deleting old cache
+After the service worker is installed, it will be activated. You can use the `activate` event to delete old caches. You do this by filtering on the cache name.
+Which looks like this:
+```js
+self.addEventListener('activate', (event) => {
+    console.log('Service worker activated.');
 
-I chose to give myself a challenge and do it myself using the window: hashchange event.
+    event.waitUntil(
+        caches.keys()
+        .then((cacheNames) => {
+            return Promise.all(
+                cacheNames.map((cacheName) => {
+                    if (cacheName !== CACHE_NAME && cacheName !== BOOKMARKS_CACHE_NAME && cacheName !== RUNTIME_CACHE_NAME) {
+                        console.log('Service worker: clearing old cache.');
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        })
+    );
+});
+```
 
-Basically with the rendering of the items i create an url that contains #details and the id(objectNumber) of the art item. which would look something like this: `/#details/BK-NM-13150`.
+### Intercepting network requests
+When making requests to the server, the service worker will intercept the request and check if the request is in the cache. If the request is in the cache, the service worker will return the response from the cache. If the request is not in the cache, the service worker will make a request to the server and cache the response.
+Which looks like this:
+```js
+self.addEventListener('fetch', (event) => {
+    console.log('Service worker fetching.');
 
-When i click the link the `hash` in the url changes and after it changes i run a function that strips the id from the url and uses that to fetch the details for the art item.
+    // get search params
+    const requestUrl = new URL(event.request.url);
+    const path = requestUrl.pathname;
+    const param = requestUrl.searchParams.get('page');
 
-You can find a detailed example in [Routing](Rendering#Routing)
+    if (CORE_ASSETS.includes(path)) {
 
-## States
-I also added different state to my application to show the user that someting is happening or loading, while they wait.
+        const pathWithParam = param ? `${path}?page=${param}` : path;
+        event.respondWith(
+            caches.open(CACHE_NAME)
+            .then(cache => cache.match(pathWithParam))
+            .then(response => response || fetch(event.request))
+            .catch(() => caches.match(OFFLINE_URL))
+        )
+    } else if (requestUrl.pathname !== '/' && !requestUrl.pathname.endsWith('.js') && !requestUrl.pathname.endsWith('.jpg') && !requestUrl.pathname.endsWith('.png') && !requestUrl.pathname.endsWith('.gif')) {
+        event.respondWith(
+            caches.match(event.request).then(function (response) {
+                return response || fetch(event.request).then(async function (response) {
+                    const cache = await caches.open(CACHE_NAME);
+                    cache.put(event.request, response.clone());
+                    return response;
+                });
+            }).catch(function () {
+                return caches.match(OFFLINE_URL);
+            })
+        );
+    }
+});
+```
 
-## Refactoring with modules
-I also refactored my code into modules. I did this by creating a `modules` and `pages` folder aside from the `main.js` file. In the `modules` folder i put all the modules that i use in my application. And in the `pages` folder i put all the pages that i use in my application.
+### Offline page
+The offline page is shown when the user is offline and tries to visit a page that is not cached. To make the offline page work, we need to cache the offline page in the service worker. And send the offline when a page cannot not be fetched as seen in the code snippet above.
 
-You can find a more detailed explanation in [Modules](./Modules)
+### Accessing favorites offline
+To make the favorites work offline, we need to cache the favorites in the service worker. We can do this by adding the favorites to the cache when loading the page and when the user clicks on the favorite button to update the favorites.
 
-### Activity Diagram
-To show the flow of the application i made an activity diagram.
-![Activity Diagram](./images/activity-diagram.jpg)
+This is how i did it:
+```js
+if (navigator.serviceWorker) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(async(event) => {
+            console.log('Service worker registered.');
 
-## Conclusion
-This week went pretty well. I was able to improve and add a lot of new functionalities to my application. I learned a lot about the window: hashchange event and how to use it. I was able to apply the different states to my application to show the user that something is happening. I already new about code splitting and modules, but i was able to apply it to my application in a much better a more useful way than i did in the past.
+            const cache = await caches.open(BOOKMARKS_CACHE_NAME);
+            if(cache) cache.addAll(favoritesUrlList);
+        });
+    });
+}
+```
+This way, the favorites are always available offline.
 
-## Week 3
-To read week 3 go to [Week 3](Week-3).
+
